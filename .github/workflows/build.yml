@@ -1,0 +1,22 @@
+name: Build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        shell: pwsh
+        run: |
+          $env:VCPKG_ROOT = $env:VCPKG_INSTALLATION_ROOT
+          git -C $env:VCPKG_ROOT fetch origin
+          cmake -S . --preset=FLATRIM
+      - name: Build
+        run: cmake --build build --config Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MaintainedMagicNG
+          path: |
+            build/Release/MaintainedMagicNG.dll
+            build/Release/MaintainedMagicNG.pdb
+          if-no-files-found: error
