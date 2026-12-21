@@ -74,7 +74,6 @@ if (CMAKE_GENERATOR MATCHES "Visual Studio")
 			/MP
 			/await
 			/W4
-			/WX
 			/permissive-
 			/Zc:alignedNew
 			/Zc:auto
@@ -107,14 +106,21 @@ if (CMAKE_GENERATOR MATCHES "Visual Studio")
 	target_link_options(
 		${PROJECT_NAME}
 		PRIVATE
-			/WX
 			"$<$<CONFIG:DEBUG>:/INCREMENTAL;/OPT:NOREF;/OPT:NOICF>"
 			"$<$<CONFIG:RELEASE>:/LTCG;/INCREMENTAL:NO;/OPT:REF;/OPT:ICF;/DEBUG:FULL>"
 	)
 endif()
 
 if (BUILD_SKYRIM)
-	find_package(CommonLibSSE REQUIRED)
+	include(FetchContent)
+	set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
+	set(COMMONLIB_ENABLE_IPO OFF CACHE BOOL "" FORCE)
+	FetchContent_Declare(
+		CommonLibSSE
+		GIT_REPOSITORY https://github.com/alandtse/CommonLibVR.git
+		GIT_TAG v22.2.0  # Skyrim 1.7.104 + Address Library format 5
+	)
+	FetchContent_MakeAvailable(CommonLibSSE)
 else()
 	add_subdirectory(${CommonLibPath} ${CommonLibName} EXCLUDE_FROM_ALL)
 endif()

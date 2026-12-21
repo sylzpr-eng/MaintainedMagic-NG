@@ -1,11 +1,19 @@
 {
-  "name": "commonlibsse-plugin",
-  "version-string": "1.0.0",
-  "description": "",
-  "license": "MIT",
+  "name": "maintained-magic-ng",
+  "version-string": "1.3.5",
   "dependencies": [
-    "commonlibsse-ng",
-	"simpleini"
+    "directxmath",
+    "directxtk",
+    "rapidcsv",
+    {
+      "name": "spdlog",
+      "default-features": false,
+      "features": [
+        "wchar"
+      ]
+    },
+    "xbyak",
+    "simpleini"
   ],
-  "builtin-baseline": "36fb23307e10cc6ffcec566c46c4bb3f567c82c6"
+  "builtin-baseline": "00c5775211f45cd08b37fce0484b4cb940e422ab"
 }

@@ -9,7 +9,6 @@
 #	define SKSEPlugin_Load F4SEPlugin_Load
 #	define SKSEPlugin_Query F4SEPlugin_Query
 #else
-#	define SKSE_SUPPORT_XBYAK
 #	include "RE/Skyrim.h"
 #	include "SKSE/SKSE.h"
 #	include <xbyak/xbyak.h>
@@ -40,14 +39,6 @@ namespace stl
 {
 	using namespace SKSE::stl;
 
-	template <class T>
-	void write_thunk_call(std::uintptr_t a_src)
-	{
-		SKSE::AllocTrampoline(14);
-		auto& trampoline = SKSE::GetTrampoline();
-		T::func = trampoline.write_call<5>(a_src, T::thunk);
-	}
-
 	template <class F, std::size_t idx, class T>
 	void write_vfunc()
 	{
@@ -61,18 +52,9 @@ namespace stl
 		REL::Relocation<std::uintptr_t> vtbl{ id };
 		T::func = vtbl.write_vfunc(idx, T::thunk);
 	}
-
-	template <class T>
-	void write_thunk_jmp(std::uintptr_t a_src)
-	{
-		SKSE::AllocTrampoline(14);
-		auto& trampoline = SKSE::GetTrampoline();
-		T::func = trampoline.write_branch<5>(a_src, T::thunk);
-	}
 }
 
 namespace logger = SKSE::log;
-namespace WinAPI = SKSE::WinAPI;
 
 namespace util
 {
@@ -171,12 +153,12 @@ inline void InitializeLog()
 extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 {
 #ifndef NDEBUG
-	while (!WinAPI::IsDebuggerPresent()) {};
+	while (!::IsDebuggerPresent()) {};
 #endif
 
 	InitializeLog();
 	logger::info("Loaded plugin");
-	SKSE::Init(a_skse);
+	SKSE::Init(a_skse, { .log = false });  // we set up our own log above
 
 	SKSE::GetMessagingInterface()->RegisterListener(OnInit);
 
@@ -187,8 +169,8 @@ extern "C" DLLEXPORT constinit auto SKSEPlugin_Version = []() noexcept {
 	SKSE::PluginVersionData v;
 	v.PluginName(Plugin::NAME.data());
 	v.PluginVersion(Plugin::VERSION);
-	v.UsesAddressLibrary(true);
-	v.HasNoStructUse();
+	v.UsesAddressLibrary();
+	v.UsesUpdatedStructs();
 	return v;
 }();
 
